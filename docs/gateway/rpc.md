@@ -40,6 +40,25 @@ solana (mainnet-beta):
 
 Starting with [v2.18.0](../release-notes/2.18.0.md), Gateway shows an RPC URL as scheme and host only, in `gateway ping`, the status route, and its logs, so your provider API key is never displayed.
 
+### Check a Solana endpoint before switching providers
+
+With `rpcProvider: url` in `conf/chains/solana.yml`, Gateway reads `nodeURL` from the selected network's [configuration file](configuration.md#changing-node-providers). For `mainnet-beta`, this is `conf/chains/solana/mainnet-beta.yml`.
+
+To compare Solana API providers, see [Chain.Love](https://solana.chain.love/toolbox/apis). Check the provider's documentation for its **HTTP JSON-RPC endpoint**. A WebSocket URL or a REST endpoint for enhanced transaction data won't work as `nodeURL`.
+
+A devnet endpoint can respond successfully even when you intended to use mainnet-beta. Use `curl` and `jq` to check the cluster with [`getGenesisHash`](https://solana.com/developers/docs/rpc/http/getgenesishash). Replace the public example URL with your endpoint. This read-only request requires no wallet.
+
+```bash
+SOLANA_RPC_URL='https://api.mainnet-beta.solana.com'
+curl -qfsS --max-time 10 "$SOLANA_RPC_URL" \
+  -H 'Content-Type: application/json' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"getGenesisHash"}' |
+  jq -e '.jsonrpc == "2.0" and .id == 1 and .error == null and
+         .result == "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d"'
+```
+
+`true` means the endpoint returned the full mainnet-beta genesis hash. If you get `false` or an error, check the provider's network selection and URL before changing `nodeURL`. This checks only the URL you queried. A named `rpcProvider` can use a different endpoint.
+
 ## Supported Providers
 
 ### Helius
